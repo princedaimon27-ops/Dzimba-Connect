@@ -1,10 +1,22 @@
 import { supabase } from "../lib/supabase";
 import { needsRooms } from "../lib/propertyTypes";
+import { cityCoordinates, suburbCoordinates } from "../data/properties";
 
 const BUCKET = "property-images";
 const EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 const clean = (value) => (value && value.trim() ? value.trim() : null);
+
+function resolveCoordinates(form) {
+  if (form.showMap === false) return { latitude: null, longitude: null };
+  const lat = Number(form.latitude);
+  const lng = Number(form.longitude);
+  if (Number.isFinite(lat) && Number.isFinite(lng) && form.latitude !== "" && form.longitude !== "") {
+    return { latitude: lat, longitude: lng };
+  }
+  const coords = suburbCoordinates[form.suburb] || cityCoordinates[form.city] || null;
+  return coords ? { latitude: coords[0], longitude: coords[1] } : { latitude: null, longitude: null };
+}
 
 export async function createListing({ userId, form, photos, onProgress }) {
   const uploadedPaths = [];
@@ -29,6 +41,13 @@ export async function createListing({ userId, form, photos, onProgress }) {
 
     // 2. Create the listing. It starts as "pending" until it is reviewed.
     const hasRooms = needsRooms(form.propertyType);
+    const { latitude, longitude } = resolveCoordinates(form);
+    const combinedSuburb = clean(
+      form.area && form.suburb
+        ? `${form.suburb} (${form.area.trim()})`
+        : form.suburb || form.area
+    );
+
     const { data, error } = await supabase
       .from("properties")
       .insert({
@@ -42,7 +61,10 @@ export async function createListing({ userId, form, photos, onProgress }) {
         garages: hasRooms ? Number(form.garages || 0) : 0,
         size_sqm: form.sizeSqm ? Number(form.sizeSqm) : null,
         city: form.city,
-        suburb: clean(form.suburb),
+        suburb: combinedSuburb,
+        address: clean(form.address),
+        latitude,
+        longitude,
         owner_id: userId,
         contact_phone: clean(form.phone),
         contact_whatsapp: clean(form.whatsapp),

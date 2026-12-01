@@ -1,5 +1,8 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { LayoutDashboard, Building2, ClipboardCheck, Users, UserCheck, Flag, BarChart3, ArrowLeft } from "lucide-react";
+import {
+  LayoutDashboard, Building2, ClipboardCheck, Users, UserCheck,
+  UserCog, Briefcase, Flag, MessageSquare, CalendarDays, BarChart3, Settings, ArrowLeft,
+} from "lucide-react";
 
 const items = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -7,8 +10,13 @@ const items = [
   { to: "/admin/listings", label: "Pending Listings", icon: ClipboardCheck },
   { to: "/admin/users", label: "Users", icon: Users },
   { to: "/admin/agents", label: "Agents", icon: UserCheck },
+  { to: "/admin/owners", label: "Owners", icon: UserCog },
+  { to: "/admin/developers", label: "Developers", icon: Briefcase },
   { to: "/admin/reports", label: "Reported Listings", icon: Flag },
+  { to: "/admin/messages", label: "Messages", icon: MessageSquare },
+  { to: "/admin/viewings", label: "Viewing Requests", icon: CalendarDays },
   { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { to: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 function AdminLayout() {

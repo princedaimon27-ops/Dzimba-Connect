@@ -11,10 +11,23 @@ const roleLabels = {
   developer: "Developer",
 };
 
-function AdminUsers() {
+const roleTabs = [
+  ["all", "All"],
+  ["seeker", "Seekers"],
+  ["owner", "Owners"],
+  ["agent", "Agents"],
+  ["developer", "Developers"],
+];
+
+function AdminUsers({ title = "Users", initialRole = "all" }) {
   const [users, setUsers] = useState([]);
+  const [roleFilter, setRoleFilter] = useState(initialRole);
   const [status, setStatus] = useState("loading");
   const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    setRoleFilter(initialRole);
+  }, [initialRole]);
 
   useEffect(() => {
     let active = true;
@@ -33,22 +46,45 @@ function AdminUsers() {
     };
   }, [attempt]);
 
+  const visible = roleFilter === "all" ? users : users.filter((u) => u.role === roleFilter);
+
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-brand sm:text-3xl">Users</h1>
-      <p className="mt-1 text-muted">Everyone who has created an account.</p>
+      <h1 className="text-2xl font-extrabold text-brand sm:text-3xl">{title}</h1>
+      <p className="mt-1 text-muted">Everyone who has created an account on Dzimba Connect.</p>
+
+      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter accounts by role">
+        {roleTabs.map(([value, label]) => {
+          const count = value === "all" ? users.length : users.filter((u) => u.role === value).length;
+          return (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setRoleFilter(value)}
+              aria-pressed={roleFilter === value}
+              className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${
+                roleFilter === value
+                  ? "border-brand bg-brand text-white"
+                  : "border-line bg-white text-muted hover:border-brand-light"
+              }`}
+            >
+              {label} ({count})
+            </button>
+          );
+        })}
+      </div>
 
       <div className="mt-6">
         {status === "loading" && <ListSkeleton />}
         {status === "error" && <ErrorState onRetry={() => { setStatus("loading"); setAttempt((a) => a + 1); }} />}
 
-        {status === "success" && users.length === 0 && (
+        {status === "success" && visible.length === 0 && (
           <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-16 text-center text-muted">
-            No users yet.
+            No accounts match this category yet.
           </div>
         )}
 
-        {status === "success" && users.length > 0 && (
+        {status === "success" && visible.length > 0 && (
           <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-card">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="border-b border-line bg-cream text-xs uppercase tracking-wide text-muted">
@@ -61,7 +97,7 @@ function AdminUsers() {
                 </tr>
               </thead>
               <tbody>
-                {users.map((u) => (
+                {visible.map((u) => (
                   <tr key={u.id} className="border-b border-line last:border-0">
                     <td className="px-4 py-3 font-semibold text-ink">
                       {u.full_name || "—"} {u.is_admin && <StatusBadge tone="warn">admin</StatusBadge>}

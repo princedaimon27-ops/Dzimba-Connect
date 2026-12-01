@@ -85,7 +85,7 @@ export async function searchProperties(f) {
     if (types) q = q.in("property_type", types);
 
     if (f.city) q = q.eq("city", f.city);
-    if (f.suburb) q = q.eq("suburb", f.suburb);
+    if (f.suburb) q = q.ilike("suburb", `%${f.suburb.trim()}%`);
     if (f.minPrice) q = q.gte("price", Number(f.minPrice));
     if (f.maxPrice) q = q.lte("price", Number(f.maxPrice));
     if (f.bedrooms) q = q.gte("bedrooms", Number(f.bedrooms));

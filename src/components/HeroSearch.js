@@ -83,6 +83,10 @@ function HeroSearch() {
           <Search className="h-4 w-4" /> Search
         </button>
       </div>
+
+      <p className="mt-3 text-left text-xs text-muted">
+        Example: Search properties in Harare, Borrowdale, or residential stands across Zimbabwe.
+      </p>
     </form>
   );
 }

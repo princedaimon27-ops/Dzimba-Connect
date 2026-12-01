@@ -125,6 +125,11 @@ function PostProperty() {
     sizeSqm: "",
     city: "Harare",
     suburb: "",
+    area: "",
+    address: "",
+    showMap: true,
+    latitude: "",
+    longitude: "",
     features: [],
     phone: "",
     whatsapp: "",
@@ -427,9 +432,71 @@ function PostProperty() {
                 )}
               </Field>
 
+              <Field id="area" label="Area / phase (optional)" hint="e.g. Phase 2, Near Sam Levy's Village">
+                <input
+                  id="area"
+                  maxLength={60}
+                  className={inputClass()}
+                  value={form.area}
+                  onChange={(e) => set({ area: e.target.value })}
+                />
+              </Field>
+
+              <Field
+                id="address"
+                label="Private street address (optional, never shown publicly)"
+                hint="Stored privately and not exposed on the public property page."
+              >
+                <input
+                  id="address"
+                  maxLength={140}
+                  className={inputClass()}
+                  value={form.address}
+                  onChange={(e) => set({ address: e.target.value })}
+                />
+              </Field>
+
+              <div className="rounded-xl border border-line p-4">
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-ink">
+                  <input
+                    type="checkbox"
+                    checked={form.showMap}
+                    onChange={(e) => set({ showMap: e.target.checked })}
+                    className="h-4 w-4 rounded border-line accent-brand"
+                  />
+                  Show approximate area map on listing
+                </label>
+                {form.showMap && (
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    <Field id="latitude" label="Latitude (optional)">
+                      <input
+                        id="latitude"
+                        type="number"
+                        step="any"
+                        placeholder="Auto from city/suburb"
+                        className={inputClass()}
+                        value={form.latitude}
+                        onChange={(e) => set({ latitude: e.target.value })}
+                      />
+                    </Field>
+                    <Field id="longitude" label="Longitude (optional)">
+                      <input
+                        id="longitude"
+                        type="number"
+                        step="any"
+                        placeholder="Auto from city/suburb"
+                        className={inputClass()}
+                        value={form.longitude}
+                        onChange={(e) => set({ longitude: e.target.value })}
+                      />
+                    </Field>
+                  </div>
+                )}
+              </div>
+
               <p className="rounded-xl bg-cream p-3 text-xs text-muted">
-                Only the city and suburb are shown on your listing. The exact address stays private. Share it with
-                serious enquirers yourself.
+                Only the city, suburb and general area are shown on your listing. The exact street address stays
+                private unless you choose to share it directly with enquirers.
               </p>
             </div>
           )}

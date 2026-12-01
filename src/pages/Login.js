@@ -16,7 +16,20 @@ function Login() {
   const location = useLocation();
   const from = location.state?.from?.pathname || "/dashboard";
 
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [rememberMe, setRememberMe] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem("dzimba_remember_email"));
+    } catch {
+      return false;
+    }
+  });
+  const [form, setForm] = useState(() => {
+    let remembered = "";
+    try {
+      remembered = localStorage.getItem("dzimba_remember_email") || "";
+    } catch {}
+    return { email: remembered, password: "" };
+  });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -33,6 +46,11 @@ function Login() {
     setErrors(errs);
     setFormError("");
     if (Object.keys(errs).length || !isSupabaseConfigured) return;
+
+    try {
+      if (rememberMe) localStorage.setItem("dzimba_remember_email", form.email.trim());
+      else localStorage.removeItem("dzimba_remember_email");
+    } catch {}
 
     setSubmitting(true);
     const { error } = await signIn(form);
@@ -55,6 +73,16 @@ function Login() {
       <form onSubmit={submit} noValidate className="space-y-4">
         <TextField id="email" label="Email" type="email" autoComplete="email" value={form.email} onChange={set("email")} error={errors.email} />
         <TextField id="password" label="Password" type="password" autoComplete="current-password" value={form.password} onChange={set("password")} error={errors.password} />
+
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
+            className="h-4 w-4 rounded border-line accent-brand"
+          />
+          Remember me
+        </label>
 
         {formError && <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{formError}</p>}
 

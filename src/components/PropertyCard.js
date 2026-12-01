@@ -6,6 +6,12 @@ function PropertyCard({ property, saved, onToggleSave }) {
   const [imgFailed, setImgFailed] = useState(false);
   const p = property;
   const isStand = p.bedrooms === 0;
+  const listingBadge =
+    p.listingType === "sale"
+      ? "For Sale"
+      : p.listingType === "shortstay"
+      ? "Short Stay"
+      : "For Rent";
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-line bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-lg">
@@ -24,9 +30,16 @@ function PropertyCard({ property, saved, onToggleSave }) {
           />
         )}
 
-        <span className="absolute left-3 top-3 rounded-lg bg-gold px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide text-brand">
-          {p.listingType === "sale" ? "For Sale" : "For Rent"}
-        </span>
+        <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+          <span className="rounded-lg bg-gold px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide text-brand">
+            {listingBadge}
+          </span>
+          {p.type && (
+            <span className="rounded-lg bg-brand/90 px-2.5 py-1 text-xs font-semibold text-white">
+              {p.type}
+            </span>
+          )}
+        </div>
 
         <button
           type="button"
@@ -47,10 +60,14 @@ function PropertyCard({ property, saved, onToggleSave }) {
           {p.listingType === "rent" && (
             <span className="text-sm font-semibold text-muted"> /month</span>
           )}
+          {p.listingType === "shortstay" && (
+            <span className="text-sm font-semibold text-muted"> /night</span>
+          )}
         </p>
-        <h3 className="mt-1 font-bold text-ink">{p.title}</h3>
+        <h3 className="mt-1 line-clamp-1 font-bold text-ink">{p.title}</h3>
         <p className="mt-1 flex items-center gap-1 text-sm text-muted">
-          <MapPin className="h-4 w-4" /> {p.suburb}, {p.city}
+          <MapPin className="h-4 w-4 shrink-0" />
+          <span className="truncate">{p.suburb ? `${p.suburb}, ` : ""}{p.city}</span>
         </p>
 
         <div className="mt-3 flex items-center gap-4 border-t border-line pt-3 text-sm text-ink">

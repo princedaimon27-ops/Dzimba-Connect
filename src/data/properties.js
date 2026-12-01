@@ -7,8 +7,47 @@ export const harareSuburbs = [
   "Borrowdale", "Borrowdale Brooke", "Avondale", "Mount Pleasant", "Eastlea",
   "Greendale", "Marlborough", "Highlands", "Newlands", "Hatfield", "Waterfalls",
   "Westgate", "Emerald Hill", "Mabelreign", "Kuwadzana", "Mbare", "Budiriro",
-  "Zimre Park", "Eastview",
+  "Zimre Park", "Eastview", "Ruwa",
 ];
+
+// Approximate city-centre / area coordinates for general-area map embeds (never exact street addresses).
+export const cityCoordinates = {
+  Harare: [-17.8252, 31.0335],
+  Bulawayo: [-20.1325, 28.6265],
+  Mutare: [-18.9707, 32.6709],
+  Gweru: [-19.45, 29.8167],
+  Masvingo: [-20.0637, 30.8277],
+  Kwekwe: [-18.9281, 29.8149],
+  Chitungwiza: [-18.0127, 31.0756],
+  Marondera: [-18.1853, 31.5519],
+  Kadoma: [-18.3333, 29.9153],
+  Norton: [-17.8833, 30.7],
+  "Victoria Falls": [-17.9329, 25.8307],
+  Chinhoyi: [-17.3667, 30.2],
+};
+
+export const suburbCoordinates = {
+  Borrowdale: [-17.76, 31.09],
+  "Borrowdale Brooke": [-17.73, 31.11],
+  Avondale: [-17.8, 31.03],
+  "Mount Pleasant": [-17.77, 31.05],
+  Eastlea: [-17.82, 31.08],
+  Greendale: [-17.81, 31.11],
+  Marlborough: [-17.75, 30.99],
+  Highlands: [-17.79, 31.09],
+  Newlands: [-17.81, 31.07],
+  Hatfield: [-17.88, 31.08],
+  Waterfalls: [-17.9, 31.03],
+  Westgate: [-17.77, 30.97],
+  "Emerald Hill": [-17.78, 31.02],
+  Mabelreign: [-17.79, 30.99],
+  Kuwadzana: [-17.83, 30.93],
+  Mbare: [-17.86, 31.03],
+  Budiriro: [-17.89, 30.93],
+  "Zimre Park": [-17.85, 31.2],
+  Eastview: [-17.84, 31.17],
+  Ruwa: [-17.89, 31.24],
+};
 
 export const propertyTypeGroups = [
   { label: "Residential", types: ["House", "Apartment", "Flat", "Townhouse", "Cottage", "Room"] },

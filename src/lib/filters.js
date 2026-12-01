@@ -72,7 +72,7 @@ export function filterDemo(list, f) {
       (!listing || p.listingType === listing) &&
       (!types || types.includes(p.type)) &&
       (!f.city || p.city === f.city) &&
-      (!f.suburb || p.suburb === f.suburb) &&
+      (!f.suburb || (p.suburb || "").toLowerCase().includes(f.suburb.trim().toLowerCase())) &&
       (!f.minPrice || p.price >= Number(f.minPrice)) &&
       (!f.maxPrice || p.price <= Number(f.maxPrice)) &&
       (!f.bedrooms || p.bedrooms >= Number(f.bedrooms)) &&

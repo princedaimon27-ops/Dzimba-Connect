@@ -110,17 +110,27 @@ function FilterSidebar({ filters, onApply, onReset }) {
       </div>
 
       <div>
-        <label htmlFor="f-suburb" className={labelClass}>Suburb</label>
-        <select
-          id="f-suburb"
-          className={`${field} disabled:bg-cream disabled:text-muted`}
-          value={draft.suburb}
-          disabled={draft.city !== "Harare"}
-          onChange={(e) => set({ suburb: e.target.value })}
-        >
-          <option value="">{draft.city === "Harare" ? "All suburbs" : "Select Harare to pick a suburb"}</option>
-          {harareSuburbs.map((s) => <option key={s}>{s}</option>)}
-        </select>
+        <label htmlFor="f-suburb" className={labelClass}>Suburb / Area</label>
+        {!draft.city || draft.city === "Harare" ? (
+          <select
+            id="f-suburb"
+            className={field}
+            value={draft.suburb}
+            onChange={(e) => set({ suburb: e.target.value, city: draft.city || "Harare" })}
+          >
+            <option value="">{draft.city === "Harare" ? "All Harare suburbs" : "Select Harare suburb"}</option>
+            {harareSuburbs.map((s) => <option key={s}>{s}</option>)}
+          </select>
+        ) : (
+          <input
+            id="f-suburb"
+            type="text"
+            placeholder={`e.g. Hillside in ${draft.city}`}
+            className={field}
+            value={draft.suburb}
+            onChange={(e) => set({ suburb: e.target.value })}
+          />
+        )}
       </div>
 
       <div>

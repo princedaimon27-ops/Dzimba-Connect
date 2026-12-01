@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, Star, Check, X, Trash2, Home } from "lucide-react";
+import { BadgeCheck, Star, Check, X, Trash2, Home, Pencil, ExternalLink } from "lucide-react";
 import ListSkeleton from "../../components/ListSkeleton";
 import ErrorState from "../../components/ErrorState";
 import StatusBadge from "../../components/StatusBadge";
+import Modal from "../../components/Modal";
 import { useToast } from "../../context/ToastContext";
 import { getAdminProperties, updateProperty, deletePropertyAsAdmin } from "../../services/adminService";
 import { formatPrice } from "../../lib/format";
+import { cities, propertyTypes } from "../../data/properties";
 
 const FILTERS = [
   ["all", "All"],
@@ -28,6 +30,8 @@ function AdminProperties({ title = "Properties", initialFilter = "all" }) {
   const [attempt, setAttempt] = useState(0);
   const [filter, setFilter] = useState(initialFilter);
   const [busyId, setBusyId] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -82,6 +86,36 @@ function AdminProperties({ title = "Properties", initialFilter = "all" }) {
       toast.show("Something went wrong. Please try again.", "error");
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const saveEdit = async (e) => {
+    e.preventDefault();
+    if (!editing) return;
+    const changes = {
+      title: editing.title.trim(),
+      description: editing.description.trim(),
+      price: Number(editing.price),
+      property_type: editing.property_type,
+      listing_type: editing.listing_type,
+      city: editing.city,
+      suburb: editing.suburb.trim() || null,
+    };
+    if (!changes.title || !(changes.price > 0)) {
+      toast.show("Please enter a valid title and price.", "error");
+      return;
+    }
+    setSavingEdit(true);
+    try {
+      await updateProperty(editing.id, changes);
+      setItems((list) => list.map((p) => (p.id === editing.id ? { ...p, ...changes } : p)));
+      toast.show("Listing updated.");
+      setEditing(null);
+    } catch (err) {
+      console.error(err);
+      toast.show("Could not save changes.", "error");
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -235,6 +269,33 @@ function AdminProperties({ title = "Properties", initialFilter = "all" }) {
                       </select>
                     </label>
 
+                    <Link
+                      to={`/properties/${p.id}`}
+                      className={`${smallButton} border-line text-brand hover:border-brand-light`}
+                    >
+                      <ExternalLink className="h-4 w-4" /> View
+                    </Link>
+
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        setEditing({
+                          id: p.id,
+                          title: p.title || "",
+                          description: p.description || "",
+                          price: String(p.price ?? ""),
+                          property_type: p.property_type || "House",
+                          listing_type: p.listing_type || "sale",
+                          city: p.city || "Harare",
+                          suburb: p.suburb || "",
+                        })
+                      }
+                      className={`${smallButton} border-line text-ink hover:border-brand-light`}
+                    >
+                      <Pencil className="h-4 w-4" /> Edit
+                    </button>
+
                     <button
                       type="button"
                       disabled={busy}
@@ -250,6 +311,100 @@ function AdminProperties({ title = "Properties", initialFilter = "all" }) {
           </ul>
         )}
       </div>
+
+      {editing && (
+        <Modal title="Edit property" onClose={() => setEditing(null)}>
+          <form onSubmit={saveEdit} className="space-y-4">
+            <label className="block">
+              <span className="mb-1 block text-sm font-semibold text-ink">Title</span>
+              <input
+                value={editing.title}
+                onChange={(e) => setEditing((x) => ({ ...x, title: e.target.value }))}
+                className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-brand-light focus:outline-none"
+              />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="mb-1 block text-sm font-semibold text-ink">Price (USD)</span>
+                <input
+                  type="number"
+                  min="1"
+                  value={editing.price}
+                  onChange={(e) => setEditing((x) => ({ ...x, price: e.target.value }))}
+                  className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-brand-light focus:outline-none"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-sm font-semibold text-ink">Listing type</span>
+                <select
+                  value={editing.listing_type}
+                  onChange={(e) => setEditing((x) => ({ ...x, listing_type: e.target.value }))}
+                  className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm focus:border-brand-light focus:outline-none"
+                >
+                  <option value="sale">For Sale</option>
+                  <option value="rent">For Rent</option>
+                  <option value="shortstay">Short Stay</option>
+                </select>
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="mb-1 block text-sm font-semibold text-ink">Property type</span>
+                <select
+                  value={editing.property_type}
+                  onChange={(e) => setEditing((x) => ({ ...x, property_type: e.target.value }))}
+                  className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm focus:border-brand-light focus:outline-none"
+                >
+                  {propertyTypes.map((t) => <option key={t}>{t}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-sm font-semibold text-ink">City</span>
+                <select
+                  value={editing.city}
+                  onChange={(e) => setEditing((x) => ({ ...x, city: e.target.value }))}
+                  className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm focus:border-brand-light focus:outline-none"
+                >
+                  {cities.map((c) => <option key={c}>{c}</option>)}
+                </select>
+              </label>
+            </div>
+            <label className="block">
+              <span className="mb-1 block text-sm font-semibold text-ink">Suburb</span>
+              <input
+                value={editing.suburb}
+                onChange={(e) => setEditing((x) => ({ ...x, suburb: e.target.value }))}
+                className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-brand-light focus:outline-none"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-sm font-semibold text-ink">Description</span>
+              <textarea
+                rows={4}
+                value={editing.description}
+                onChange={(e) => setEditing((x) => ({ ...x, description: e.target.value }))}
+                className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-brand-light focus:outline-none"
+              />
+            </label>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-muted hover:text-brand"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingEdit}
+                className="rounded-xl bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-light disabled:opacity-60"
+              >
+                {savingEdit ? "Saving..." : "Save changes"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 }

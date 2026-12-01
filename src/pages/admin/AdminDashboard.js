@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Building2, Users, UserCheck, ClipboardCheck } from "lucide-react";
+import { Building2, Users, UserCheck, ClipboardCheck, Flag } from "lucide-react";
 import ErrorState from "../../components/ErrorState";
 import { getAdminCounts } from "../../services/adminService";
 
@@ -49,9 +49,9 @@ function AdminDashboard() {
   return (
     <div>
       <h1 className="text-2xl font-extrabold text-brand sm:text-3xl">Dzimba Connect Admin</h1>
-      <p className="mt-1 text-muted">Review listings and manage the platform.</p>
+      <p className="mt-1 text-muted">Review listings, verify agents and manage the platform.</p>
 
-      <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-5">
         <StatCard to="/admin/properties" icon={Building2} label="Properties" value={counts?.properties} />
         <StatCard to="/admin/users" icon={Users} label="Users" value={counts?.users} />
         <StatCard to="/admin/agents" icon={UserCheck} label="Agents" value={counts?.agents} />
@@ -62,14 +62,29 @@ function AdminDashboard() {
           value={counts?.pending}
           highlight={counts?.pending > 0}
         />
+        <StatCard
+          to="/admin/reports"
+          icon={Flag}
+          label="Open Reports"
+          value={counts?.reports}
+          highlight={counts?.reports > 0}
+        />
       </div>
 
-      {counts?.pending > 0 && (
-        <p className="mt-6 text-sm text-muted">
-          {counts.pending} {counts.pending === 1 ? "listing is" : "listings are"} waiting for review.{" "}
-          <Link to="/admin/listings" className="font-semibold text-brand-light hover:underline">Review now →</Link>
-        </p>
-      )}
+      <div className="mt-6 space-y-2 text-sm text-muted">
+        {counts?.pending > 0 && (
+          <p>
+            {counts.pending} {counts.pending === 1 ? "listing is" : "listings are"} waiting for review.{" "}
+            <Link to="/admin/listings" className="font-semibold text-brand-light hover:underline">Review now →</Link>
+          </p>
+        )}
+        {counts?.reports > 0 && (
+          <p>
+            {counts.reports} {counts.reports === 1 ? "report needs" : "reports need"} attention.{" "}
+            <Link to="/admin/reports" className="font-semibold text-brand-light hover:underline">Open reports →</Link>
+          </p>
+        )}
+      </div>
     </div>
   );
 }

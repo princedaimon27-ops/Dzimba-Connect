@@ -3,12 +3,13 @@ import { Link, useParams } from "react-router-dom";
 import {
   MapPin, BedDouble, Bath, Car, Ruler, BadgeCheck, Heart, Phone,
   MessageCircle, MessageSquare, Mail, CalendarDays, ArrowLeft, Droplets,
-  Sun, Trees, ShieldCheck, Waves, Utensils, CheckCircle2, Star,
+  Sun, Trees, ShieldCheck, Waves, Utensils, CheckCircle2, Star, Flag,
 } from "lucide-react";
 import PropertyGallery from "../components/PropertyGallery";
 import PropertyCard from "../components/PropertyCard";
 import ContactModal from "../components/ContactModal";
 import ViewingModal from "../components/ViewingModal";
+import ReportModal from "../components/ReportModal";
 import ErrorState from "../components/ErrorState";
 import useFavorites from "../hooks/useFavorites";
 import { useAuth } from "../context/AuthContext";
@@ -268,6 +269,7 @@ function PropertyDetails() {
             <p className="mt-4 text-4xl font-extrabold text-brand">
               ${p.price.toLocaleString()}
               {p.listingType === "rent" && <span className="text-base font-semibold text-muted"> /month</span>}
+              {p.listingType === "shortstay" && <span className="text-base font-semibold text-muted"> /night</span>}
             </p>
             <h1 className="mt-2 text-xl font-bold text-ink">{p.title}</h1>
             <p className="mt-1 flex items-center gap-1 text-muted">
@@ -319,6 +321,14 @@ function PropertyDetails() {
                 Verified listings have been reviewed by the Dzimba Connect team or submitted with required verification information.
               </p>
             )}
+
+            <button
+              type="button"
+              onClick={() => setModal("report")}
+              className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-muted transition hover:text-danger"
+            >
+              <Flag className="h-3.5 w-3.5" /> Report this listing
+            </button>
           </div>
         </aside>
       </div>
@@ -338,6 +348,7 @@ function PropertyDetails() {
         <ContactModal property={p} agent={agent} recipientId={recipientId} onClose={() => setModal(null)} />
       )}
       {modal === "viewing" && <ViewingModal property={p} onClose={() => setModal(null)} />}
+      {modal === "report" && <ReportModal property={p} onClose={() => setModal(null)} />}
     </div>
   );
 }

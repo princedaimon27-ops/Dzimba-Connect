@@ -37,6 +37,40 @@ export async function getMyViewingRequests(userId) {
   }));
 }
 
+export async function getIncomingViewingRequests(ownerId) {
+  const { data: props, error: propErr } = await supabase
+    .from("properties")
+    .select("id")
+    .eq("owner_id", ownerId);
+  if (propErr) throw propErr;
+  const propIds = (props || []).map((p) => p.id);
+  if (propIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("viewing_requests")
+    .select("id, requested_date, requested_time, message, status, created_at, user_id, properties ( id, title, suburb, city )")
+    .in("property_id", propIds)
+    .order("requested_date", { ascending: false });
+  if (error) throw error;
+
+  return data.map((r) => ({
+    id: r.id,
+    date: r.requested_date,
+    time: r.requested_time,
+    message: r.message,
+    status: r.status,
+    property: r.properties,
+  }));
+}
+
+export async function updateViewingStatusAsOwner(id, status) {
+  const { error } = await supabase
+    .from("viewing_requests")
+    .update({ status })
+    .eq("id", id);
+  if (error) throw error;
+}
+
 export async function cancelViewingRequest(id, userId) {
   const { error } = await supabase
     .from("viewing_requests")
@@ -54,6 +88,15 @@ export async function getMyListings(userId) {
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data;
+}
+
+export async function updateListingStatus(id, userId, status) {
+  const { error } = await supabase
+    .from("properties")
+    .update({ status })
+    .eq("id", id)
+    .eq("owner_id", userId);
+  if (error) throw error;
 }
 
 export async function deleteListing(id, userId) {

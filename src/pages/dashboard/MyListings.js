@@ -6,8 +6,10 @@ import ErrorState from "../../components/ErrorState";
 import StatusBadge from "../../components/StatusBadge";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import { getMyListings, deleteListing } from "../../services/dashboardService";
+import { getMyListings, deleteListing, updateListingStatus } from "../../services/dashboardService";
 import { formatPrice } from "../../lib/format";
+
+const STATUSES = ["available", "pending", "sold", "rented", "expired"];
 
 const approval = {
   approved: { label: "Live", tone: "success" },
@@ -48,6 +50,17 @@ function MyListings() {
     } catch (err) {
       console.error(err);
       toast.show("Something went wrong. Please try again.", "error");
+    }
+  };
+
+  const changeStatus = async (listing, nextStatus) => {
+    try {
+      await updateListingStatus(listing.id, user.id, nextStatus);
+      setItems((list) => list.map((l) => (l.id === listing.id ? { ...l, status: nextStatus } : l)));
+      toast.show(`Listing status updated to ${nextStatus}.`);
+    } catch (err) {
+      console.error(err);
+      toast.show("Could not update listing status.", "error");
     }
   };
 
@@ -105,12 +118,24 @@ function MyListings() {
                     {l.listing_type === "rent" && <span className="text-sm font-semibold text-muted"> /month</span>}
                   </p>
 
-                  <div className="mt-4 flex flex-wrap gap-3">
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
                     {l.approval_status === "approved" && (
                       <Link to={`/properties/${l.id}`} className="rounded-xl border border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-brand hover:text-white">
                         View
                       </Link>
                     )}
+                    <label className="flex items-center gap-2 text-xs font-semibold text-muted">
+                      <span>Status:</span>
+                      <select
+                        value={l.status}
+                        onChange={(e) => changeStatus(l, e.target.value)}
+                        className="rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold capitalize text-ink focus:border-brand-light focus:outline-none"
+                      >
+                        {STATUSES.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                    </label>
                     <button
                       type="button"
                       onClick={() => remove(l)}
